@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Grade Calculator</title>
+
+  <style>
+    /* ---------- Basic page style ---------- */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #eef3f8;
+      color: #1e293b;
+    }
+
+    /* ---------- Main card ---------- */
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      padding: 28px 26px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      text-align: center;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #64748b;
+    }
+
+    /* ---------- Subject rows ---------- */
+    .subject-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .subject-row label {
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .subject-row input {
+      width: 140px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 16px;
+      color: #1e293b;
+      background: #ffffff;
+    }
+
+    .subject-row input:focus {
+      outline: 3px solid #bfdbfe;
+      border-color: #2563eb;
+    }
+
+    /* ---------- Button ---------- */
+    button {
+      width: 100%;
+      margin-top: 10px;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 2px;
+    }
+
+    /* ---------- Result box ---------- */
+    .result {
+      display: none;
+      margin-top: 18px;
+      padding: 16px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    .result h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+
+    .result p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* Green box when the student passes */
+    .result.pass {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    /* Red box when the student fails */
+    .result.fail {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    /* Yellow box when an input is missing or wrong */
+    .result.error {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .note {
+      margin: 16px 0 0;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #64748b;
+    }
+
+    /* ---------- Small screens ---------- */
+    @media (max-width: 420px) {
+      .card {
+        padding: 22px 18px;
+      }
+
+      .subject-row label {
+        font-size: 14px;
+      }
+
+      .subject-row input {
+        width: 120px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <h1>Student Grade Calculator</h1>
+    <p class="subtitle">Enter the student's marks for the 5 subjects (out of 100).</p>
+
+    <form id="gradeForm" novalidate>
+      <div class="subject-row">
+        <label for="math">Mathematics</label>
+        <input type="number" id="math" name="math" min="0" max="100" step="any" inputmode="decimal" placeholder="0 - 100">
+      </div>
+
+      <div class="subject-row">
+        <label for="english">English</label>
+        <input type="number" id="english" name="english" min="0" max="100" step="any" inputmode="decimal" placeholder="0 - 100">
+      </div>
+
+      <div class="subject-row">
+        <label for="science">Science</label>
+        <input type="number" id="science" name="science" min="0" max="100" step="any" inputmode="decimal" placeholder="0 - 100">
+      </div>
+
+      <div class="subject-row">
+        <label for="social">Social Studies</label>
+        <input type="number" id="social" name="social" min="0" max="100" step="any" inputmode="decimal" placeholder="0 - 100">
+      </div>
+
+      <div class="subject-row">
+        <label for="computer">Computer Studies</label>
+        <input type="number" id="computer" name="computer" min="0" max="100" step="any" inputmode="decimal" placeholder="0 - 100">
+      </div>
+
+      <button type="submit">Calculate Average</button>
+    </form>
+
+    <!-- The result is shown here after the button is clicked -->
+    <div class="result" id="result" role="status" aria-live="polite">
+      <h2 id="resultTitle"></h2>
+      <p id="resultText"></p>
+    </div>
+
+    <p class="note">Pass mark: an average of 80 or above passes. Below 80 fails.</p>
+  </main>
+
+  <script>
+    // Get the form and the five score input boxes.
+    const form = document.getElementById("gradeForm");
+    const scoreInputs = [
+      document.getElementById("math"),
+      document.getElementById("english"),
+      document.getElementById("science"),
+      document.getElementById("social"),
+      document.getElementById("computer")
+    ];
+
+    // Get the result box and its text elements.
+    const result = document.getElementById("result");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultText = document.getElementById("resultText");
+
+    // Run this code when the form is submitted.
+    form.addEventListener("submit", function (event) {
+      event.preventDefault(); // Stop the page from reloading.
+
+      let total = 0;
+
+      // Read all five scores and add them to the total.
+      for (let i = 0; i < scoreInputs.length; i++) {
+        const input = scoreInputs[i];
+        const value = input.value.trim();
+        const score = Number(value);
+
+        // Check that the score is a number from 0 to 100.
+        if (value === "" || Number.isNaN(score) || score < 0 || score > 100) {
+          showResult(
+            "Invalid score",
+            "Please enter a number from 0 to 100 for every subject.",
+            "error"
+          );
+          input.focus();
+          return;
+        }
+
+        total = total + score;
+      }
+
+      // Calculate the average of the 5 subjects.
+      const average = total / scoreInputs.length;
+      const averageText = average.toFixed(2);
+
+      // Pass if the average is 80 or more; otherwise fail.
+      if (average >= 80) {
+        showResult(
+          "Passed!",
+          "The average score is " + averageText + " out of 100. Great job!",
+          "pass"
+        );
+      } else {
+        showResult(
+          "Failed",
+          "The average score is " + averageText + " out of 100. A score of 80 or above is needed to pass.",
+          "fail"
+        );
+      }
+    });
+
+    // Show a message in the result box.
+    // type can be "pass", "fail", or "error" to choose the color.
+    function showResult(title, message, type) {
+      resultTitle.textContent = title;
+      resultText.textContent = message;
+      result.className = "result show " + type;
+    }
+  </script>
+</body>
+</html>
